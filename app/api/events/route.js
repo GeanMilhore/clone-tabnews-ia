@@ -4,7 +4,7 @@ import { ensureFotosDir, FOTOS_DIR } from '../../../lib/fotos';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
-  ensureFotosDir();
+  const hasFotosDir = ensureFotosDir();
 
   const encoder = new TextEncoder();
   let watcher = null;
@@ -25,19 +25,21 @@ export async function GET(request) {
     start(controller) {
       controller.enqueue(encoder.encode('retry: 3000\n\n'));
 
-      try {
-        watcher = fs.watch(FOTOS_DIR, () => {
-          if (watchTimer) clearTimeout(watchTimer);
-          watchTimer = setTimeout(() => {
-            try {
-              controller.enqueue(encoder.encode('event: fotos-updated\ndata: {}\n\n'));
-            } catch {
-              cleanup();
-            }
-          }, 180);
-        });
-      } catch {
-        // Fallback: client still refreshes on reload or manual button if fs.watch is unavailable.
+      if (hasFotosDir) {
+        try {
+          watcher = fs.watch(FOTOS_DIR, () => {
+            if (watchTimer) clearTimeout(watchTimer);
+            watchTimer = setTimeout(() => {
+              try {
+                controller.enqueue(encoder.encode('event: fotos-updated\ndata: {}\n\n'));
+              } catch {
+                cleanup();
+              }
+            }, 180);
+          });
+        } catch {
+          // Fallback: client still refreshes on reload or manual button if fs.watch is unavailable.
+        }
       }
 
       request.signal.addEventListener('abort', () => {
