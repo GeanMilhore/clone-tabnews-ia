@@ -1,0 +1,16 @@
+{
+  "name": "across-continents-album",
+  "version": "1.0.0",
+  "description": "Intercontinental couple photo slideshow reading automatically from the fixed /fotos folder",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16.2.12",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
